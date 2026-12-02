@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-02 — PenguinHarness 0.2.20
+
+- `PENGUIN_VERSION` 0.2.18 → 0.2.20 (`hiyouga/penguinharness:0.2.20`, 0.2.19 plus fixes). The wrapper is unchanged: upstream's entrypoint script is byte-identical to 0.2.18, and the image's user, data root and environment are the same.
+- 0.2.19 turns the Project's home screen into an **App Center**: Models, Plugins, Machines, Cost Center and the Self-Evolution Workbench are now system apps on it instead of sidebar entries. Plugins become a market; workbench history is kept as git commits on the volume (no system git needed); theme packs; Plan mode and Storage plugins.
+- New Projects start with no default model, and a first-run guide asks for one. Existing Projects keep theirs.
+- 0.2.20 fixes the plugin market's index reader (it refused the whole published index) and makes a workbench that fails to load offer **Fix with AI** and **Report**.
+- HTTP API: agent export/import moved to `GET …/agents/:agentId/archive` and `POST …/agents/import`; deleting an organization answers 200 with a report instead of 204. The web app already uses the new routes; only a custom client needs changing.
+
+### Upgrading an existing deployment
+
+Back up the volume first. The first start of 0.2.19 or later moves every Project to `/data/projects/<project_id>/` once and leaves a link at the old place; it cannot be undone by going back to 0.2.18. **A Project named `projects` keeps the server from starting** — before upgrading, export its agents, import them into another Project and delete it. An agent with the id `system_agent` blocks the new system agent for that Project. Run **Update kernel** on the **Agents** page to bring existing agents the new default prompt rules.
+
+Verified locally with the template's Dockerfile and entrypoint: a 0.2.18 volume with a file in its default Project upgraded in place (`[layout] moved the Project default_project to /data/projects/default_project`), the file, the install id and the sign-in survived, the generated password signed in (200) and a wrong one got 401, the server ran as uid 1000 under tini, `/api/install` answered 200 with `Host: healthcheck.railway.app`, and SIGTERM exited 0. A fresh linux/amd64 0.2.20 boot printed no claim link, and the container still refuses to start without the variable.
+
 ## 2026-11-02 — PenguinHarness 0.2.18
 
 - `PENGUIN_VERSION` 0.2.16 → 0.2.18 (`hiyouga/penguinharness:0.2.18`). The wrapper is unchanged.
